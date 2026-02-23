@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LURKER - I Bet You Don't Dare to Play</title>
+    <meta name="description" content="A psychological horror game that lives in your notifications. A que no te atreves a jugar.">
+    
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Pantalla de carga/intro */
+        .intro {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeOut 0.5s ease-in-out 2s forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        .intro-text {
+            font-family: 'Space Mono', monospace;
+            font-size: 14px;
+            color: #333;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            padding: 40px 0;
+            text-align: center;
+            border-bottom: 1px solid #111;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            background: radial-gradient(circle, #1a0000 0%, #000000 70%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo::before {
+            content: '👁';
+            font-size: 60px;
+            filter: grayscale(100%) brightness(0.5) sepia(100%) hue-rotate(-50deg) saturate(600%);
+            animation: blink 4s infinite;
+        }
+
+        @keyframes blink {
+            0%, 96%, 100% { opacity: 1; }
+            98% { opacity: 0; }
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fff 0%, #666 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tagline {
+            font-family: 'Space Mono', monospace;
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .dare-text {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ff3333;
+            margin: 30px 0;
+            animation: glitch 2s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 2px); }
+            94% { transform: translate(2px, -2px); }
+            96% { transform: translate(-2px, -2px); }
+        }
+
+        /* Botones */
+        .cta-section {
+            margin: 40px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 18px 48px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #ff3333;
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background: #ff5555;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 51, 51, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #666;
+            border: 2px solid #333;
+        }
+
+        .btn-secondary:hover {
+            border-color: #666;
+            color: #fff;
+        }
+
+        /* Contador */
+        .counter {
+            font-family: 'Space Mono', monospace;
+            font-size: 14px;
+            color: #444;
+            margin: 30px 0;
+        }
+
+        .counter-number {
+            color: #ff3333;
+            font-weight: 700;
+        }
+
+        /* Features */
+        .features {
+            padding: 80px 0;
+            background: linear-gradient(180deg, #000 0%, #0a0a0a 100%);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .feature {
+            padding: 30px;
+            border: 1px solid #111;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.01);
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover {
+            border-color: #333;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        .feature h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .feature p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        /* Idiomas */
+        .languages {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .languages h2 {
+            font-size: 32px;
+            margin-bottom: 40px;
+        }
+
+        .lang-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .lang-tag {
+            padding: 10px 20px;
+            background: #111;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #666;
+            border: 1px solid #222;
+        }
+
+        .lang-tag.active {
+            background: #1a0000;
+            color: #ff6666;
+            border-color: #ff3333;
+        }
+
+        /* Pre-registro */
+        .preregister {
+            padding: 100px 0;
+            text-align: center;
+            background: radial-gradient(ellipse at center, #0a0000 0%, #000 70%);
+        }
+
+        .preregister h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .preregister p {
+            color: #666;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .email-form {
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .email-input {
+            flex: 1;
+            padding: 16px 24px;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .email-input:focus {
+            border-color: #ff3333;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 0;
+            text-align: center;
+            border-top: 1px solid #111;
+            color: #444;
+            font-size: 14px;
+        }
+
+        .social-links {
+            margin: 20px 0;
+        }
+
+        .social-links a {
+            color: #666;
+            text-decoration: none;
+            margin: 0 15px;
+            transition: color 0.3s;
+        }
+
+        .social-links a:hover {
+            color: #ff3333;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 36px; }
+            .dare-text { font-size: 20px; }
+            .email-form { flex-direction: column; }
+            .features-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Efecto de notificación simulada */
+        .fake-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #1a1a1a;
+            border-left: 4px solid #ff3333;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            max-width: 300px;
+            transform: translateX(400px);
+            animation: slideIn 0.5s ease-out 5s forwards, slideOut 0.5s ease-in 10s forwards;
+            z-index: 100;
+        }
+
+        @keyframes slideIn {
+            to { transform: translateX(0); }
+        }
+
+        @keyframes slideOut {
+            to { transform: translateX(400px); }
+        }
+
+        .fake-notification-title {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .fake-notification-text {
+            font-size: 14px;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Intro animación -->
+    <div class="intro">
+        <div class="intro-text">LURKER is watching...</div>
+    </div>
+
+    <!-- Notificación falsa demo -->
+    <div class="fake-notification">
+        <div class="fake-notification-title">LURKER</div>
+        <div class="fake-notification-text">I know you're reading this...</div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo"></div>
+            <h1>LURKER</h1>
+            <p class="tagline">A psychological horror game that lives in your notifications</p>
+            <p class="dare-text">"I bet you don't dare to play"</p>
+            
+            <div class="cta-section">
+                <a href="#preregister" class="btn btn-primary">Pre-register Now</a>
+                <a href="https://github.com/scorpion071168-star/lurker-game" class="btn btn-secondary" target="_blank">View on GitHub</a>
+            </div>
+
+            <div class="counter">
+                <span class="counter-number" id="counter">47,293</span> people are waiting to be scared
+            </div>
+        </div>
+    </header>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="container">
+            <h2 style="text-align: center; font-size: 32px; margin-bottom: 20px;">How It Works</h2>
+            <p style="text-align: center; color: #666; max-width: 600px; margin: 0 auto 60px;">
+                No graphics. No levels. Just you, your phone, and something that shouldn't be there.
+            </p>
+
+            <div class="features-grid">
+                <div class="feature">
+                    <div class="feature-icon">📱</div>
+                    <h3>Install & Forget</h3>
+                    <p>Download the app, close it immediately. That's the last normal thing you'll do.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">🔔</div>
+                    <h3>It Finds You</h3>
+                    <p>Notifications appear at any time. Day or night. Whether you're ready or not.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">💬</div>
+                    <h3>Respond... Or Don't</h3>
+                    <p>Every choice matters. Ignoring it might be worse than answering.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">🧠</div>
+                    <h3>It Learns</h3>
+                    <p>The more you play, the more it knows. Your habits. Your fears. Your secrets.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">⏸️</div>
+                    <h3>Emergency Pause</h3>
+                    <p>Too scared? One button stops everything. But will you dare to press it?</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Global Terror</h3>
+                    <p>Available in 10 languages. Fear is universal.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Idiomas -->
+    <section class="languages">
+        <div class="container">
+            <h2>A que no te atreves</h2>
+            <div class="lang-grid">
+                <span class="lang-tag active">🇺🇸 I bet you don't dare</span>
+                <span class="lang-tag">🇪🇸 A que no te atreves</span>
+                <span class="lang-tag">🇧🇷 Aposto que não tem coragem</span>
+                <span class="lang-tag">🇯🇵 遊ぶ勇気がないでしょう</span>
+                <span class="lang-tag">🇰🇷 해보지도 못하겠지</span>
+                <span class="lang-tag">🇨🇳 你不敢玩吧</span>
+                <span class="lang-tag">🇫🇷 Je parie que tu n'oses pas</span>
+                <span class="lang-tag">🇩🇪 Ich wette, du traust dich nicht</span>
+                <span class="lang-tag">🇷🇺 Спорим, ты не осмелишься</span>
+                <span class="lang-tag">🇸🇦 أراهن أنك لا تجرؤ</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pre-registro -->
+    <section class="preregister" id="preregister">
+        <div class="container">
+            <h2>Be the First to Be Scared</h2>
+            <p>Enter your email to get exclusive early access. We promise we won't use it for anything else. Probably.</p>
+            
+            <!-- Formulario Google Forms (gratuito) -->
+            <form class="email-form" action="https://docs.google.com/forms/d/e/1FAIpQLSc0BPEf2lg9i_1esNL0kqVxsUaq0uyfxNSlfRnzT3fN9tcgwQ/formResponse" method="POST" target="_blank">
+                <input type="email" name="entry.123456789" class="email-input" placeholder="your@email.com" required>
+                <button type="submit" class="btn btn-primary">I Dare</button>
+            </form>
+
+            <p style="margin-top: 30px; font-size: 12px; color: #444;">
+                By pre-registering, you agree to receive notifications about LURKER. <br>
+                Unsubscribe anytime. If you can find the button.
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <a href="#">Twitter</a>
+                <a href="#">Discord</a>
+                <a href="#">TikTok</a>
+                <a href="https://github.com/scorpion071168-star/lurker-game">GitHub</a>
+            </div>
+            <p>&copy; 2024 LURKER. All rights reserved. | <a href="#" style="color: #444;">Privacy Policy</a></p>
+            <p style="margin-top: 10px; font-size: 12px; color: #333;">
+                This is a horror entertainment application. All scares are simulated.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Script para contador animado -->
+    <script>
+        // Contador que sube lentamente (efecto psicológico)
+        let count = 47293;
+        const counterElement = document.getElementById('counter');
+        
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                count += Math.floor(Math.random() * 3) + 1;
+                counterElement.textContent = count.toLocaleString();
+            }
+        }, 5000);
+
+        // Efecto de parpadeo aleatorio en el título
+        setInterval(() => {
+            if (Math.random() > 0.95) {
+                document.title = "LURKER - I see you...";
+                setTimeout(() => {
+                    document.title = "LURKER - I Bet You Don't Dare to Play";
+                }, 2000);
+            }
+        }, 10000);
+    </script>
+
+</body>
+</html>
